@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, time
 from enum import IntEnum
 from zoneinfo import ZoneInfo
@@ -28,6 +28,12 @@ class MarketInfo:
     is_have_lunch_break: bool
     lunch_break_start: time | None
     lunch_break_end: time | None
+    # When True, the session for trading day D opens at `start_time` on the
+    # calendar day before D and closes at `end_time` (or `half_day_end_time`)
+    # on D, e.g. Nasdaq 23/5 runs 21:00 (D-1) to 20:00 (D).
+    opens_previous_day: bool = False
+    # Trading days before this date are treated as closed.
+    first_trading_day: date | None = None
 
 
 ALL_MARKET_INFO: dict[str, MarketInfo] = {
@@ -468,3 +474,19 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
         lunch_break_end=None,
     ),
 }
+
+# https://www.nasdaq.com/23-5-trading
+# Nasdaq 23/5: the session for trade date D runs from 21:00 ET on D-1 to 20:00
+# ET on D, i.e. Sunday 21:00 to Friday 20:00 with a nightly 20:00-21:00 pause.
+# On an exchange holiday there is no session; trading resumes at 21:00 ET on
+# the holiday for the next trade date. First session opens Sunday 2026-12-06.
+# Early-close day handling is not yet published; assume the post-market close
+# of 17:00 ET.
+ALL_MARKET_INFO["NASDAQ-23/5"] = replace(
+    ALL_MARKET_INFO["NASDAQ"],
+    start_time=time(21, 0),
+    end_time=time(20, 0),
+    half_day_end_time=time(17, 0),
+    opens_previous_day=True,
+    first_trading_day=date(2026, 12, 7),
+)

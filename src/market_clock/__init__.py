@@ -52,8 +52,62 @@ def format_timedelta(delta: timedelta) -> str:
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
-def get_market_status(market_info: MarketInfo) -> tuple[bool, date]:
+def is_trading_day(day: date, market_info: MarketInfo) -> bool:
+    first_trading_day = market_info.first_trading_day
+    return (
+        day.weekday() in market_info.trading_weekdays
+        and day not in market_info.holidays
+        and (first_trading_day is None or day >= first_trading_day)
+    )
+
+
+def get_overnight_market_status(
+    market_info: MarketInfo, local_time: datetime
+) -> tuple[bool, datetime]:
+    """Status for a market whose session for day D opens on D-1."""
     timezone = market_info.timezone
+    start_time = market_info.start_time
+
+    def session_bounds(trade_date: date) -> tuple[datetime, datetime]:
+        end_time = market_info.end_time
+        if trade_date in market_info.half_days:
+            if market_info.half_day_end_time is None:
+                raise ValueError("Half day end time is not specified.")
+            end_time = market_info.half_day_end_time
+        start = datetime.combine(
+            trade_date - timedelta(days=1), start_time, tzinfo=timezone
+        )
+        end = datetime.combine(trade_date, end_time, tzinfo=timezone)
+        return start, end
+
+    # The earliest trade date whose session has not finished yet.
+    trade_date = local_time.date()
+    if local_time.time() >= start_time:
+        trade_date += timedelta(days=1)
+
+    if is_trading_day(trade_date, market_info):
+        session_start, session_end = session_bounds(trade_date)
+        # session_start <= local_time always holds here by choice of trade_date.
+        if local_time < session_end:
+            return True, session_end.astimezone(ZoneInfo("UTC"))
+
+    next_trade_date = trade_date + timedelta(days=1)
+    while not is_trading_day(next_trade_date, market_info):
+        next_trade_date += timedelta(days=1)
+
+    session_start, _ = session_bounds(next_trade_date)
+    return False, session_start.astimezone(ZoneInfo("UTC"))
+
+
+def get_market_status(
+    market_info: MarketInfo, now: datetime | None = None
+) -> tuple[bool, datetime]:
+    timezone = market_info.timezone
+    local_time = (now or datetime.now(timezone)).astimezone(timezone)
+
+    if market_info.opens_previous_day:
+        return get_overnight_market_status(market_info, local_time)
+
     trading_weekdays = market_info.trading_weekdays
 
     holidays = market_info.holidays
@@ -63,7 +117,6 @@ def get_market_status(market_info: MarketInfo) -> tuple[bool, date]:
     half_day_end_time = market_info.half_day_end_time
     is_have_lunch_break = market_info.is_have_lunch_break
 
-    local_time = datetime.now(timezone)
     current_time = local_time.time()
     current_date = local_time.date()
 
