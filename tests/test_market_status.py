@@ -4,10 +4,10 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from market_clock import get_market_status
-from market_clock.get_market_info import ALL_MARKET_INFO
+from market_clock.get_market_info import ALL_MARKET_INFO, MarketInfo
 
 NY = ZoneInfo("America/New_York")
-NASDAQ_23_5 = ALL_MARKET_INFO["NASDAQ-23/5"]
+OVERNIGHT_MARKETS = [ALL_MARKET_INFO["NASDAQ-23/5"], ALL_MARKET_INFO["ARCA-23/5"]]
 
 
 def ny(*args: int) -> datetime:
@@ -42,12 +42,25 @@ def ny(*args: int) -> datetime:
         (ny(2027, 1, 18, 21, 0), True, ny(2027, 1, 19, 20, 0)),
     ],
 )
-def test_nasdaq_23_5_status(
-    now: datetime, expected_open: bool, expected_event: datetime
+@pytest.mark.parametrize("market_info", OVERNIGHT_MARKETS, ids=["NASDAQ", "ARCA"])
+def test_23_5_status(
+    market_info: MarketInfo,
+    now: datetime,
+    expected_open: bool,
+    expected_event: datetime,
 ) -> None:
-    is_open, event = get_market_status(NASDAQ_23_5, now)
+    is_open, event = get_market_status(market_info, now)
     assert is_open == expected_open
     assert event == expected_event
+
+
+def test_arca_uses_nyse_calendar() -> None:
+    # 2028-12-25 is an NYSE holiday; the Nasdaq calendar only runs to 2027.
+    arca = ALL_MARKET_INFO["ARCA-23/5"]
+    assert get_market_status(arca, ny(2028, 12, 22, 20, 0)) == (
+        False,
+        ny(2028, 12, 25, 21, 0),
+    )
 
 
 def test_regular_nasdaq_unchanged() -> None:

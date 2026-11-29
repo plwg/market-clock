@@ -34,6 +34,7 @@ Market Clock currently supports the following exchanges:
 | NYSE (New York Stock Exchange)| 2028 EOY    | [NYSE](https://www.nyse.com/markets/hours-calendars)||
 | Nasdaq| 2027 EOY    | [Nasdaq](https://www.nasdaq.com/market-activity/stock-market-holiday-schedule)||
 | Nasdaq 23/5 (`NASDAQ-23/5`)| 2027 EOY    | [Nasdaq](https://www.nasdaq.com/23-5-trading)| Sun 21:00 to Fri 20:00 ET with a nightly 20:00-21:00 pause, starting 2026-12-06. Early-close days are assumed to end at 17:00 ET until Nasdaq publishes the rule.|
+| NYSE Arca 23/5 (`ARCA-23/5`)| 2028 EOY    | [NYSE](https://www.nyse.com/publicdocs/nyse/NYSE_Extended_Hours_Trading_FAQ.pdf)| Same 23/5 schedule as Nasdaq on the NYSE holiday calendar, starting 2026-12-06. Overnight holiday handling is assumed to match Nasdaq; early-close days are assumed to end at 17:00 ET.|
 
 ## Installation
 

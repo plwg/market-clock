@@ -490,3 +490,18 @@ ALL_MARKET_INFO["NASDAQ-23/5"] = replace(
     opens_previous_day=True,
     first_trading_day=date(2026, 12, 7),
 )
+
+# https://www.nyse.com/publicdocs/nyse/NYSE_Extended_Hours_Trading_FAQ.pdf
+# NYSE Arca adds an Overnight session (21:00-04:00 ET) to its Early, Core and
+# Late sessions, giving the same 23/5 shape as Nasdaq from Sunday 2026-12-06.
+# Arca follows the NYSE holiday calendar. Holiday handling for the overnight
+# session is assumed to match Nasdaq's; early-close days are assumed to end at
+# the 17:00 ET Late-session close.
+ALL_MARKET_INFO["ARCA-23/5"] = replace(
+    ALL_MARKET_INFO["NYSE"],
+    start_time=time(21, 0),
+    end_time=time(20, 0),
+    half_day_end_time=time(17, 0),
+    opens_previous_day=True,
+    first_trading_day=date(2026, 12, 7),
+)
