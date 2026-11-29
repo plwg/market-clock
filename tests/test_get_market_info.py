@@ -78,7 +78,17 @@ def test_start_half_end_time_order() -> None:
         lunch_break_start = info.lunch_break_start
         lunch_break_end = info.lunch_break_end
 
-        if info.is_have_lunch_break and info.half_days:
+        if info.opens_previous_day:
+            # Session opens the evening before, so start is after the close.
+            assert not info.is_have_lunch_break
+            assert end_time <= start_time, (
+                f"Overnight session for {market} must close before it reopens."
+            )
+            if info.half_days:
+                assert half_day_end_time is not None
+                assert half_day_end_time <= end_time
+
+        elif info.is_have_lunch_break and info.half_days:
             assert half_day_end_time is not None
             assert lunch_break_start is not None
             assert lunch_break_end is not None
