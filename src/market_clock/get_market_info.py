@@ -305,7 +305,7 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
             date(2026, 5, 28),
             date(2026, 6, 26),
             date(2026, 9, 14),
-            date(2026, 10, 2),  # Diwali-Laxmi Pujan (Muhurat Trading)
+            date(2026, 10, 2),
             date(2026, 10, 20),
             date(2026, 11, 10),
             date(2026, 11, 24),
