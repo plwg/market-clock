@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, time
-from zoneinfo import ZoneInfo
 from enum import IntEnum
+from zoneinfo import ZoneInfo
 
 
 class Weekday(IntEnum):
@@ -28,6 +28,12 @@ class MarketInfo:
     is_have_lunch_break: bool
     lunch_break_start: time | None
     lunch_break_end: time | None
+    # When True, the session for trading day D opens at `start_time` on the
+    # calendar day before D and closes at `end_time` (or `half_day_end_time`)
+    # on D, e.g. Nasdaq 23/5 runs 21:00 (D-1) to 20:00 (D).
+    opens_previous_day: bool = False
+    # Trading days before this date are treated as closed.
+    first_trading_day: date | None = None
 
 
 ALL_MARKET_INFO: dict[str, MarketInfo] = {
@@ -88,6 +94,26 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
             date(2026, 11, 3),
             date(2026, 11, 23),
             date(2026, 12, 31),
+            date(2027, 1, 1),
+            date(2027, 1, 2),
+            date(2027, 1, 3),
+            date(2027, 1, 11),
+            date(2027, 2, 11),
+            date(2027, 2, 23),
+            date(2027, 3, 21),
+            date(2027, 3, 22),
+            date(2027, 4, 29),
+            date(2027, 5, 3),
+            date(2027, 5, 4),
+            date(2027, 5, 5),
+            date(2027, 7, 19),
+            date(2027, 8, 11),
+            date(2027, 9, 20),
+            date(2027, 9, 23),
+            date(2027, 10, 11),
+            date(2027, 11, 3),
+            date(2027, 11, 23),
+            date(2027, 12, 31),
         },
         half_days=set(),
         is_have_lunch_break=True,
@@ -104,7 +130,7 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
             Weekday.THU,
             Weekday.FRI,
         },
-        start_time=time(9, 15),
+        start_time=time(9, 30),
         end_time=time(15, 0),
         half_day_end_time=None,
         holidays={
@@ -145,6 +171,24 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
             date(2026, 10, 5),
             date(2026, 10, 6),
             date(2026, 10, 7),
+            date(2027, 1, 1),
+            date(2027, 2, 5),
+            date(2027, 2, 8),
+            date(2027, 2, 9),
+            date(2027, 2, 10),
+            date(2027, 2, 11),
+            date(2027, 2, 12),
+            date(2027, 4, 5),
+            date(2027, 5, 3),
+            date(2027, 5, 4),
+            date(2027, 5, 5),
+            date(2027, 6, 9),
+            date(2027, 9, 15),
+            date(2027, 10, 1),
+            date(2027, 10, 4),
+            date(2027, 10, 5),
+            date(2027, 10, 6),
+            date(2027, 10, 7),
         },
         half_days=set(),
         is_have_lunch_break=True,
@@ -194,6 +238,19 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
             date(2026, 10, 1),
             date(2026, 10, 19),
             date(2026, 12, 25),
+            date(2027, 1, 1),
+            date(2027, 2, 8),
+            date(2027, 2, 9),
+            date(2027, 3, 26),
+            date(2027, 3, 29),
+            date(2027, 4, 5),
+            date(2027, 5, 13),
+            date(2027, 6, 9),
+            date(2027, 7, 1),
+            date(2027, 9, 16),
+            date(2027, 10, 1),
+            date(2027, 10, 8),
+            date(2027, 12, 27),
         },
         half_days={
             date(2025, 1, 28),
@@ -202,6 +259,9 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
             date(2026, 2, 16),
             date(2026, 12, 24),
             date(2026, 12, 31),
+            date(2027, 2, 5),
+            date(2027, 12, 24),
+            date(2027, 12, 31),
         },
         is_have_lunch_break=True,
         lunch_break_start=time(12, 0),
@@ -245,11 +305,21 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
             date(2026, 5, 28),
             date(2026, 6, 26),
             date(2026, 9, 14),
-            date(2026, 10, 2),  # Diwali-Laxmi Pujan (Muhurat Trading)
+            date(2026, 10, 2),
             date(2026, 10, 20),
             date(2026, 11, 10),
             date(2026, 11, 24),
             date(2026, 12, 25),
+            date(2027, 1, 26),
+            date(2027, 3, 10),
+            date(2027, 3, 22),
+            date(2027, 3, 26),
+            date(2027, 4, 14),
+            date(2027, 4, 15),
+            date(2027, 4, 19),
+            date(2027, 5, 17),
+            date(2027, 6, 16),
+            date(2027, 10, 29),  # Diwali-Laxmi Pujan (Muhurat Trading)
         },
         half_days=set(),
         is_have_lunch_break=False,
@@ -286,12 +356,21 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
             date(2026, 12, 25),
             date(2026, 12, 28),
             date(2027, 1, 1),
+            date(2027, 3, 26),
+            date(2027, 3, 29),
+            date(2027, 5, 3),
+            date(2027, 5, 31),
+            date(2027, 8, 30),
+            date(2027, 12, 27),
+            date(2027, 12, 28),
         },
         half_days={
             date(2025, 12, 24),
             date(2025, 12, 31),
             date(2026, 12, 24),
             date(2026, 12, 31),
+            date(2027, 12, 24),
+            date(2027, 12, 31),
         },
         is_have_lunch_break=False,
         lunch_break_start=None,
@@ -299,6 +378,74 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
     ),
     # https://www.nyse.com/markets/hours-calendars
     "NYSE": MarketInfo(
+        timezone=ZoneInfo("America/New_York"),
+        trading_weekdays={
+            Weekday.MON,
+            Weekday.TUE,
+            Weekday.WED,
+            Weekday.THU,
+            Weekday.FRI,
+        },
+        start_time=time(9, 30),
+        end_time=time(16, 0),
+        half_day_end_time=time(13, 00),
+        holidays={
+            date(2025, 1, 1),
+            date(2025, 1, 20),
+            date(2025, 2, 17),
+            date(2025, 4, 18),
+            date(2025, 5, 26),
+            date(2025, 6, 19),
+            date(2025, 7, 4),
+            date(2025, 9, 1),
+            date(2025, 11, 27),
+            date(2025, 12, 25),
+            date(2026, 1, 1),
+            date(2026, 1, 19),
+            date(2026, 2, 16),
+            date(2026, 4, 3),
+            date(2026, 5, 25),
+            date(2026, 6, 19),
+            date(2026, 7, 3),
+            date(2026, 9, 7),
+            date(2026, 11, 26),
+            date(2026, 12, 25),
+            date(2027, 1, 1),
+            date(2027, 1, 18),
+            date(2027, 2, 15),
+            date(2027, 3, 26),
+            date(2027, 5, 31),
+            date(2027, 6, 18),
+            date(2027, 7, 5),
+            date(2027, 9, 6),
+            date(2027, 11, 25),
+            date(2027, 12, 24),
+            date(2028, 1, 17),
+            date(2028, 2, 21),
+            date(2028, 4, 14),
+            date(2028, 5, 29),
+            date(2028, 6, 19),
+            date(2028, 7, 4),
+            date(2028, 9, 4),
+            date(2028, 11, 23),
+            date(2028, 12, 25),
+        },
+        half_days={
+            date(2025, 7, 3),
+            date(2025, 11, 28),
+            date(2025, 12, 24),
+            date(2026, 11, 27),
+            date(2026, 12, 24),
+            date(2027, 11, 26),
+            date(2028, 7, 3),
+            date(2028, 11, 24),
+        },
+        is_have_lunch_break=False,
+        lunch_break_start=None,
+        lunch_break_end=None,
+    ),
+    # https://www.nasdaq.com/market-activity/stock-market-holiday-schedule
+    "NASDAQ": MarketInfo(
         timezone=ZoneInfo("America/New_York"),
         trading_weekdays={
             Weekday.MON,
@@ -354,50 +501,35 @@ ALL_MARKET_INFO: dict[str, MarketInfo] = {
         lunch_break_start=None,
         lunch_break_end=None,
     ),
-    # https://www.nasdaq.com/market-activity/stock-market-holiday-schedule
-    "NASDAQ": MarketInfo(
-        timezone=ZoneInfo("America/New_York"),
-        trading_weekdays={
-            Weekday.MON,
-            Weekday.TUE,
-            Weekday.WED,
-            Weekday.THU,
-            Weekday.FRI,
-        },
-        start_time=time(9, 30),
-        end_time=time(16, 0),
-        half_day_end_time=time(13, 00),
-        holidays={
-            date(2025, 1, 1),
-            date(2025, 1, 20),
-            date(2025, 2, 17),
-            date(2025, 4, 18),
-            date(2025, 5, 26),
-            date(2025, 6, 19),
-            date(2025, 7, 4),
-            date(2025, 9, 1),
-            date(2025, 11, 27),
-            date(2025, 12, 25),
-            date(2026, 1, 1),
-            date(2026, 1, 19),
-            date(2026, 2, 16),
-            date(2026, 4, 3),
-            date(2026, 5, 25),
-            date(2026, 6, 19),
-            date(2026, 7, 3),
-            date(2026, 9, 7),
-            date(2026, 11, 26),
-            date(2026, 12, 25),
-        },
-        half_days={
-            date(2025, 7, 3),
-            date(2025, 11, 28),
-            date(2025, 12, 24),
-            date(2026, 11, 27),
-            date(2026, 12, 24),
-        },
-        is_have_lunch_break=False,
-        lunch_break_start=None,
-        lunch_break_end=None,
-    ),
 }
+
+# https://www.nasdaq.com/23-5-trading
+# Nasdaq 23/5: the session for trade date D runs from 21:00 ET on D-1 to 20:00
+# ET on D, i.e. Sunday 21:00 to Friday 20:00 with a nightly 20:00-21:00 pause.
+# On an exchange holiday there is no session; trading resumes at 21:00 ET on
+# the holiday for the next trade date. First session opens Sunday 2026-12-06.
+# Early-close day handling is not yet published; assume the post-market close
+# of 17:00 ET.
+ALL_MARKET_INFO["NASDAQ-23/5"] = replace(
+    ALL_MARKET_INFO["NASDAQ"],
+    start_time=time(21, 0),
+    end_time=time(20, 0),
+    half_day_end_time=time(17, 0),
+    opens_previous_day=True,
+    first_trading_day=date(2026, 12, 7),
+)
+
+# https://www.nyse.com/publicdocs/nyse/NYSE_Extended_Hours_Trading_FAQ.pdf
+# NYSE Arca adds an Overnight session (21:00-04:00 ET) to its Early, Core and
+# Late sessions, giving the same 23/5 shape as Nasdaq from Sunday 2026-12-06.
+# Arca follows the NYSE holiday calendar. Holiday handling for the overnight
+# session is assumed to match Nasdaq's; early-close days are assumed to end at
+# the 17:00 ET Late-session close.
+ALL_MARKET_INFO["ARCA-23/5"] = replace(
+    ALL_MARKET_INFO["NYSE"],
+    start_time=time(21, 0),
+    end_time=time(20, 0),
+    half_day_end_time=time(17, 0),
+    opens_previous_day=True,
+    first_trading_day=date(2026, 12, 7),
+)
